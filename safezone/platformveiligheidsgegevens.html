@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="nl-BE">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <!-- Bootstrap CSS icons: https://icons.getbootstrap.com/#usage -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- JavaScript: Bootstrap Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous" defer></script>
+    <link href="css/style.css" rel="stylesheet">
+
+    
+    <!-- voeg het leaflet css-bestand toe om de kaart van standaard opmaak te voorzien -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+     integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <!-- voeg het mapStyle.css bestand toe. Hierin zetten we alle css specifiek voor de kaart -->
+    <link rel="stylesheet" href="./css/mapstyle.css">
+    <!-- voeg de leaflet.js javascript toe aan de pagina en check de integriteit ervan -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <!-- voeg het mapScript.js script toe aan de pagina en laad het als de pagina geladen is. -->
+    <script src="./js/mapscript.js" defer></script>
+    <title>safezone</title>
+</head>
+
+<body>
+    <header>
+        <div class="text-center"><img src="./assets/logo.png" alt="logo" width="200px"></div>
+        <nav class="navbar navbar-expand-lg navblauw">
+          <div class="container-fluid">
+            <a class="navbar-brand" href="#"><i class=" fs-3 bi-shield-fill shield"></i></a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarScroll" aria-controls="navbarScroll" aria-expanded="false" aria-label="Toggle navigation">
+              <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarScroll">
+              <ul class="navbar-nav me-auto my-2 my-lg-0 ">
+              <div class=" text-center navbar-collapse" id="navbarNavDropdown">
+                <li class="nav-item">
+                    <a class="nav-link"  href="index.html">HOME</a>
+                </li>
+                <li class="nav-item dropdown">
+                  <a class="nav-link active dropdown-toggle" aria-current="page"  href="diensten.html" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    DIENSTEN
+                  </a>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="diensten.html">Overzicht</a></li>
+                     <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="realtime-accountbewaking.html">Realtime accountbewaking</a></li>
+                    <li><a class="dropdown-item" href="slim-advies-voor-beveiliging.html">Slim advies voor beveiliging</a></li>
+                    <li><a class="dropdown-item" href="veilige-vpn-opties.html">Veilige VPN-opties</a></li>
+                    <li><a class="dropdown-item" href="virusscans-en-hackertests.html">Virusscans en hackertests</a></li>
+                    <li><a class="dropdown-item" href="simualtie-van-hackpogingen.html">Simulatie van hackpogingen</a></li>
+                    <li><a class="dropdown-item" href="platformveiligheidsgegevens.html">Platformveiligheidsgegevens</a></li>
+                  </ul>
+                </li>
+                <li class="nav-item">
+                  <a class="nav-link" href="#">PRIJZEN & ABONNEMENTEN</a>
+                  </li>
+                <li class="nav-item">
+                  <a class="nav-link"  href="contact.html">CONTACT</a>
+                </li>
+              </ul>
+              <form class="d-flex" role="search">
+                <input class="form-control me-2" type="search" placeholder="Zoeken..." aria-label="Search">
+                <button class="btn shield licht-button-blauw" type="submit"><i class=" fs-5 bi bi-search"></i></button>
+                <button class="mx-4 btn shield licht-button-blauw"type="button"><i class="fs-5 bi bi-person-circle"></i></button>
+              </form>
+            </div>
+          </div>
+        </nav>
+ </header>
+
+ <div class="container">
+    <div class="mt-4 row"> 
+  <main class="border-bottom mb-2 col-md-9">
+     <section class="col-12  mt-3 py-3">
+         <h1 class=" veiligblauw text-uppercase fs-3">Platformveiligheidsgegevens</h1>
+        <p>Bij Safezone begrijpen we hoe cruciaal het is voor organisaties om hun digitale platforms veilig te houden. Daarom bieden we "Platformveiligheidsgegevens" aan als een essentiële dienst. Met deze dienst streven we ernaar om organisaties te voorzien van uitgebreide inzichten in de veiligheid van hun digitale ecosystemen.</p>
+        <p>Ons toegewijde team van beveiligingsexperts verzamelt voortdurend gegevens en analyseert deze grondig, waarbij ze potentiële bedreigingen, kwetsbaarheden en risico's identificeren die van invloed kunnen zijn op de veiligheid van diverse digitale platforms, zoals besturingssystemen, cloudservices en webapplicaties.</p>
+            
+    <p>Door middel van gedetailleerde rapporten en aanbevelingen bieden we organisaties de nodige informatie om proactief te handelen en de veiligheid van hun platforms te verbeteren. Dit kan variëren van het implementeren van software-updates en het configureren van beveiligingsinstellingen tot het trainen van personeel in het herkennen van mogelijke bedreigingen.
+    </p>
+    <p>Met "Platformveiligheidsgegevens" streven we ernaar organisaties te ondersteunen bij het ontwikkelen van een robuust beveiligingsbeleid dat niet alleen de integriteit, vertrouwelijkheid en beschikbaarheid van hun digitale platforms waarborgt, maar ook hun algehele veiligheid in het digitale landschap versterkt.</p>
+    </section>
+
+    <section id="map" class="row">
+      <div id="apMap" class="col-12 mb-3"></div>
+    </section>
+  </main>
+    
+    <aside class="border-start mt-4 col-md-3">
+      <h2>Heb je nog vragen?</h2>
+        <p>Laat het ons dan weten via het <a class="shield" href="contact.html">contactformulier</a> </p>
+    </aside>
+
+    <footer class="col-md-9 text-center">
+      <div class=" d-none d-md-block row">
+        <div class="help-container text-dark col-md-12">
+          Heeft deze pagina je goed geïnformeerd?
+          <button type="button" class="me-2 btn btn-success">Ja</button><button type="button" class="btn btn-danger">Nee</button>
+        </div>
+
+      </div>
+      <p class="text-center">&copy; SAFEZONE CORP.<br><span class="small"> Amal El Moussaoui, SNB</span></p>
+  </footer>
+    </div>
+</body>
+</html>
