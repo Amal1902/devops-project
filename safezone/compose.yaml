@@ -1,0 +1,10 @@
+
+services:
+  safezone:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: safezone
+    ports:
+      - "8080:80"
+    restart: unless-stopped
