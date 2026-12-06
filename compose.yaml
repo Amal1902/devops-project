@@ -1,24 +1,43 @@
-
 services:
+  traefik:
+    image: traefik:v3.8
+    container_name: traefik
+    restart: unless-stopped
+    command:
+      - "--api.dashboard=true"
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--providers.docker.network=devops_proxy"
+    ports:
+      - "8081:80"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - proxy
+
   safezone:
     build:
       context: .
       dockerfile: Dockerfile
     container_name: safezone
-    ports:
-      - "8080:80"
     restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.safezone.rule=Host(`safezone.localhost`)"
+      - "traefik.http.routers.safezone.entrypoints=web"
+      - "traefik.http.services.safezone.loadbalancer.server.port=80"
+    networks:
+      - proxy
 
   mealie:
     image: ghcr.io/mealie-recipes/mealie:v3.31.0
     container_name: mealie
     restart: unless-stopped
-    ports:
-      - "9925:9000"
     environment:
       ALLOW_SIGNUP: "false"
       TZ: Europe/Brussels
-      BASE_URL: http://localhost:9925
+      BASE_URL: http://mealie.localhost:8081
       DB_ENGINE: postgres
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
@@ -30,6 +49,14 @@ services:
     depends_on:
       mealie-db:
         condition: service_healthy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.mealie.rule=Host(`mealie.localhost`)"
+      - "traefik.http.routers.mealie.entrypoints=web"
+      - "traefik.http.services.mealie.loadbalancer.server.port=9000"
+    networks:
+      - proxy
+      - backend
 
   mealie-db:
     image: postgres:17
@@ -46,8 +73,14 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+    networks:
+      - backend
 
 volumes:
   mealie-data:
   mealie-db-data:
 
+networks:
+  proxy:
+    name: devops_proxy
+  backend:
