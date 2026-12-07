@@ -1,0 +1,17 @@
+
+- Mijn diensten:
+    - Safezone:
+        href: http://safezone.localhost:8081
+        description: Mijn eigen website
+
+    - Mealie:
+        href: http://mealie.localhost:8081
+        description: Receptenbeheer
+
+    - Uptime Kuma:
+        href: http://uptime.localhost:8081
+        description: Monitoring
+
+    - IT-Tools:
+        href: http://it-tools.localhost:8081
+        description: IT-hulpmiddelen

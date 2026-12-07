@@ -1,0 +1,26 @@
+[2026-12-07T11:08:30.951Z] info: kubernetes.yaml was copied to the config folder
+[2026-12-07T11:08:35.537Z] info: docker.yaml was copied to the config folder
+[2026-12-07T11:08:35.558Z] info: bookmarks.yaml was copied to the config folder
+[2026-12-07T11:08:35.573Z] info: widgets.yaml was copied to the config folder
+[2026-12-07T11:08:35.657Z] error: Failed to load services.yaml, please check for errors
+[2026-12-07T11:08:35.658Z] error: TypeError: b.map is not a function
+[2026-12-07T11:08:36.689Z] info: proxmox.yaml was copied to the config folder
+[2026-12-07T11:08:36.792Z] info: custom.css was copied to the config folder
+[2026-12-07T11:08:36.812Z] info: custom.js was copied to the config folder
+[2026-12-07T11:08:37.304Z] error: Failed to load services.yaml, please check for errors
+[2026-12-07T11:08:37.305Z] error: TypeError: b.map is not a function
+[2026-12-07T11:08:45.462Z] error: Failed to load services.yaml, please check for errors
+[2026-12-07T11:08:45.463Z] error: TypeError: b.map is not a function
+[2026-12-07T11:08:46.352Z] error: Failed to load services.yaml, please check for errors
+[2026-12-07T11:08:46.353Z] error: TypeError: b.map is not a function
+[2026-12-07T11:08:59.719Z] error: Failed to load services.yaml, please check for errors
+[2026-12-07T11:08:59.720Z] error: TypeError: b.map is not a function
+[2026-12-07T11:11:01.405Z] error: Failed to load services.yaml, please check for errors
+[2026-12-07T11:11:01.406Z] error: TypeError: b.map is not a function
+[2026-12-07T11:11:04.789Z] error: Failed to load services.yaml, please check for errors
+[2026-12-07T11:11:04.790Z] error: TypeError: b.map is not a function
+[2026-12-07T11:12:59.621Z] info: docker.yaml was copied to the config folder
+[2026-12-07T11:12:59.808Z] info: kubernetes.yaml was copied to the config folder
+[2026-12-07T11:12:59.824Z] info: proxmox.yaml was copied to the config folder
+[2026-12-07T11:12:59.979Z] error: Failed to load services.yaml, please check for errors
+[2026-12-07T11:12:59.980Z] error: TypeError: b.map is not a function
