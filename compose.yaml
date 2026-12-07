@@ -1,4 +1,16 @@
 services:
+  it-tools:
+    image: ghcr.io/corentinth/it-tools:2024.10.22-7ca5933
+    container_name: it-tools
+    restart: unless-stopped
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.it-tools.rule=Host(`it-tools.localhost`)"
+      - "traefik.http.routers.it-tools.entrypoints=web"
+      - "traefik.http.services.it-tools.loadbalancer.server.port=80"
+    networks:
+      - proxy
+
   uptime-kuma:
     image: louislam/uptime-kuma:2
     container_name: uptime-kuma
