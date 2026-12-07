@@ -1,4 +1,18 @@
 services:
+  uptime-kuma:
+    image: louislam/uptime-kuma:2
+    container_name: uptime-kuma
+    restart: unless-stopped
+    volumes:
+      - uptime-kuma-data:/app/data
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.uptime-kuma.rule=Host(`uptime.localhost`)"
+      - "traefik.http.routers.uptime-kuma.entrypoints=web"
+      - "traefik.http.services.uptime-kuma.loadbalancer.server.port=3001"
+    networks:
+      - proxy
+
   traefik:
     image: traefik:v3.8
     container_name: traefik
@@ -99,8 +113,10 @@ services:
       - backend
 
 volumes:
+  volumes:
   mealie-data:
   mealie-db-data:
+  uptime-kuma-data:
 
 networks:
   proxy:
