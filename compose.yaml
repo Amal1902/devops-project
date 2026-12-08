@@ -1,4 +1,28 @@
 services:
+  changedetection:
+    image: ghcr.io/dgtlmoon/changedetection.io:latest
+    container_name: changedetection
+    restart: unless-stopped
+    environment:
+      USE_X_SETTINGS: "1"
+    volumes:
+      - changedetection-data:/datastore
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=devops_proxy"
+      - "traefik.http.routers.changedetection-local.rule=Host(`changedetection.localhost`)"
+      - "traefik.http.routers.changedetection-local.entrypoints=web"
+      - "traefik.http.routers.changedetection-public.rule=Host(`devops-server.tail5af06f.ts.net`) && PathPrefix(`/changedetection`)"
+      - "traefik.http.routers.changedetection-public.priority=100"
+      - "traefik.http.routers.changedetection-public.entrypoints=web"
+      - "traefik.http.routers.changedetection-public.middlewares=changedetection-strip"
+      - "traefik.http.routers.changedetection-public.service=changedetection"
+      - "traefik.http.middlewares.changedetection-strip.stripprefix.prefixes=/changedetection"
+      - "traefik.http.services.changedetection.loadbalancer.server.port=5000"
+    networks:
+      - proxy
+
+
   setup-info:
     image: nginx:alpine
     container_name: setup-info
@@ -176,6 +200,7 @@ volumes:
   mealie-data:
   mealie-db-data:
   uptime-kuma-data:
+  changedetection-data:
 
 networks:
   proxy:
