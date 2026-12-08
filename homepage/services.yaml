@@ -15,3 +15,7 @@
     - IT-Tools:
         href: http://it-tools.localhost:8081
         description: IT-hulpmiddelen
+        
+    - Changedetection:
+        href: http://changedetection.localhost:8081
+        description: Realtime websites opvolgen
