@@ -38,16 +38,25 @@ services:
       - proxy
 
   it-tools:
-    image: ghcr.io/corentinth/it-tools:2024.10.22-7ca5933
+    image: ghcr.io/sharevb/it-tools:latest
     container_name: it-tools
     restart: unless-stopped
+    environment:
+      BASE_URL: /it-tools/
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=devops_proxy"
       - "traefik.http.routers.it-tools.rule=Host(`it-tools.localhost`)"
       - "traefik.http.routers.it-tools.entrypoints=web"
-      - "traefik.http.services.it-tools.loadbalancer.server.port=80"
+      - "traefik.http.routers.it-tools.service=it-tools"
+      - "traefik.http.routers.it-tools-public.rule=Host(`devops-server.tail5af06f.ts.net`) && PathPrefix(`/it-tools`)"
+      - "traefik.http.routers.it-tools-public.priority=100"
+      - "traefik.http.routers.it-tools-public.entrypoints=web"
+      - "traefik.http.routers.it-tools-public.service=it-tools"
+      - "traefik.http.services.it-tools.loadbalancer.server.port=8080"
     networks:
       - proxy
+
 
   uptime-kuma:
     image: louislam/uptime-kuma:2
