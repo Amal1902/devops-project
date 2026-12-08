@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevOps Setup</title>
+</head>
+<body>
+    <h1>Mijn DevOps self-hosted setup</h1>
+
+    <p>
+        Deze pagina beschrijft mijn self-hosted omgeving
+        voor het DevOps-project.
+    </p>
+
+    <h2>Services</h2>
+    <ul>
+        <li>Safezone: mijn eigen website</li>
+        <li>Mealie: receptenbeheer</li>
+        <li>Uptime Kuma: monitoring</li>
+        <li>IT-Tools: IT-hulpmiddelen</li>
+        <li>Homepage: dashboard</li>
+    </ul>
+
+    <h2>Architectuur</h2>
+    <p>
+        Traefik fungeert als reverse proxy en stuurt
+        inkomend verkeer door naar de juiste containers.
+    </p>
+
+    <h2>Database</h2>
+    <p>
+        Mealie gebruikt PostgreSQL. De database is niet
+        rechtstreeks publiek bereikbaar.
+    </p>
+
+    <h2>Beveiliging</h2>
+    <p>
+        Publieke toegang verloopt via HTTPS.
+        Secrets worden niet in Git opgeslagen.
+    </p>
+
+    <h2>Backup</h2>
+    <p>
+        De backupstrategie en herstelprocedure worden
+        hier beschreven zodra ze zijn ingericht en getest.
+    </p>
+</body>
+</html>
+

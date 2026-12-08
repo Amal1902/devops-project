@@ -1,4 +1,26 @@
 services:
+  setup-info:
+    image: nginx:alpine
+    container_name: setup-info
+    volumes:
+      - ./setup-info:/usr/share/nginx/html:ro
+    networks:
+      - proxy
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=devops_proxy"
+
+      - "traefik.http.routers.setup-info.rule=Host(`devops-server.tail5af06f.ts.net`) && PathPrefix(`/setup`)"
+      - "traefik.http.routers.setup-info.priority=110"
+      - "traefik.http.routers.setup-info.entrypoints=web"
+      - "traefik.http.routers.setup-info.middlewares=setup-strip"
+
+      - "traefik.http.routers.setup-info-local.rule=Host(`setup.localhost`)"
+      - "traefik.http.routers.setup-info-local.entrypoints=web"
+      - "traefik.http.routers.setup-info-local.service=setup-info"
+
+      - "traefik.http.middlewares.setup-strip.stripprefix.prefixes=/setup"
+      - "traefik.http.services.setup-info.loadbalancer.server.port=80"
   homepage:
     image: ghcr.io/gethomepage/homepage:v2.9.1
     container_name: homepage
