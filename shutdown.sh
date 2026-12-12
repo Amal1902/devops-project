@@ -29,8 +29,9 @@ backup_failed() {
 }
 
 # 1. Mealie database back-uppen
+# 1. Mealie database back-uppen
 echo ""
-echo "[1/4] Mealie database back-uppen..."
+echo "[1/5] Mealie database back-uppen..."
 
 if ! docker compose exec -T mealie-db \
     pg_dump -U mealie mealie \
@@ -44,11 +45,27 @@ fi
 
 echo "Mealie databasebackup succesvol."
 
+# 2. Authentik database back-uppen
+echo ""
+echo "[2/5] Authentik database back-uppen..."
+
+if ! docker compose exec -T mealie-db \
+    pg_dump -U authentik authentik \
+    > "$BACKUP_DIR/authentik-database.sql"; then
+    backup_failed
+fi
+
+if [ ! -s "$BACKUP_DIR/authentik-database.sql" ]; then
+    backup_failed
+fi
+
+echo "Authentik databasebackup succesvol."
+
 # 2. Applicatiecontainers stoppen
 echo ""
 echo "[2/4] Applicatiecontainers stoppen..."
 
-if ! docker compose stop changedetection mealie uptime-kuma; then
+if ! docker compose stop changedetection mealie uptime-kuma authentik-server authentik-worker; then
     backup_failed
 fi
 
@@ -89,6 +106,8 @@ backup_volume() {
 backup_volume "devops-project_changedetection-data" "changedetection-data"
 backup_volume "devops-project_mealie-data" "mealie-data"
 backup_volume "devops-project_uptime-kuma-data" "uptime-kuma-data"
+backup_volume "devops-project_authentik-media" "authentik-media"
+backup_volume "devops-project_authentik-custom-templates" "authentik-custom-templates"
 
 # 4. Controleren en afsluiten
 echo ""
