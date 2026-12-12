@@ -1,5 +1,4 @@
 services:
-
   authentik-server:
     image: ghcr.io/goauthentik/server:2026.11.0
     container_name: authentik-server
@@ -75,13 +74,20 @@ services:
     labels:
       - "traefik.enable=true"
       - "traefik.docker.network=devops_proxy"
+
+      # Lokale toegang zonder Authentik
       - "traefik.http.routers.changedetection-local.rule=Host(`changedetection.localhost`)"
       - "traefik.http.routers.changedetection-local.entrypoints=web"
+      - "traefik.http.routers.changedetection-local.service=changedetection"
+
+      # Publieke toegang met Authentik
       - "traefik.http.routers.changedetection-public.rule=Host(`devops-server.tail5af06f.ts.net`) && PathPrefix(`/changedetection`)"
       - "traefik.http.routers.changedetection-public.priority=100"
       - "traefik.http.routers.changedetection-public.entrypoints=web"
-      - "traefik.http.routers.changedetection-public.middlewares=changedetection-strip"
+      - "traefik.http.routers.changedetection-public.middlewares=authentik@docker,changedetection-strip"
       - "traefik.http.routers.changedetection-public.service=changedetection"
+
+      # Middleware en service
       - "traefik.http.middlewares.changedetection-strip.stripprefix.prefixes=/changedetection"
       - "traefik.http.services.changedetection.loadbalancer.server.port=5000"
     networks:
@@ -99,15 +105,19 @@ services:
       - "traefik.enable=true"
       - "traefik.docker.network=devops_proxy"
 
+      # Publieke toegang met Authentik
       - "traefik.http.routers.setup-info.rule=Host(`devops-server.tail5af06f.ts.net`) && PathPrefix(`/setup`)"
       - "traefik.http.routers.setup-info.priority=110"
       - "traefik.http.routers.setup-info.entrypoints=web"
-      - "traefik.http.routers.setup-info.middlewares=setup-strip"
+      - "traefik.http.routers.setup-info.service=setup-info"
+      - "traefik.http.routers.setup-info.middlewares=authentik@docker,setup-strip"
 
+      # Lokale toegang zonder Authentik
       - "traefik.http.routers.setup-info-local.rule=Host(`setup.localhost`)"
       - "traefik.http.routers.setup-info-local.entrypoints=web"
       - "traefik.http.routers.setup-info-local.service=setup-info"
 
+      # Middleware en service
       - "traefik.http.middlewares.setup-strip.stripprefix.prefixes=/setup"
       - "traefik.http.services.setup-info.loadbalancer.server.port=80"
   homepage:
@@ -206,12 +216,20 @@ services:
     restart: unless-stopped
     labels:
       - "traefik.enable=true"
+      - "traefik.docker.network=devops_proxy"
       - "traefik.http.routers.safezone.rule=Host(`safezone.localhost`) || (Host(`devops-server.tail5af06f.ts.net`) && PathPrefix(`/safezone`))"
       - "traefik.http.routers.safezone.entrypoints=web"
       - "traefik.http.routers.safezone.priority=100"
       - "traefik.http.routers.safezone.middlewares=safezone-strip"
       - "traefik.http.middlewares.safezone-strip.stripprefix.prefixes=/safezone"
       - "traefik.http.services.safezone.loadbalancer.server.port=80"
+      - "traefik.http.routers.safezone-public.rule=Host(`devops-server.tail5af06f.ts.net`) && PathPrefix(`/safezone`)"
+      - "traefik.http.routers.safezone-public.priority=110"
+      - "traefik.http.routers.safezone-public.entrypoints=web"
+      - "traefik.http.routers.safezone-public.service=safezone"
+      - "traefik.http.routers.safezone-public.middlewares=authentik@docker,safezone-slash,safezone-strip"
+      - "traefik.http.middlewares.safezone-slash.redirectregex.regex=^(https?://[^/]+/safezone)$"
+      - "traefik.http.middlewares.safezone-slash.redirectregex.replacement=$${1}/"
     networks:
       - proxy
 
@@ -236,9 +254,21 @@ services:
         condition: service_healthy
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.mealie.rule=Host(`mealie.localhost`) || Host(`devops-server.tail5af06f.ts.net`)"
+      - "traefik.docker.network=devops_proxy"
+
+      # Lokale toegang zonder Authentik
+      - "traefik.http.routers.mealie.rule=Host(`mealie.localhost`)"
       - "traefik.http.routers.mealie.entrypoints=web"
-      - "traefik.http.routers.mealie.priority=1"
+      - "traefik.http.routers.mealie.service=mealie"
+
+      # Publieke toegang met Authentik
+      - "traefik.http.routers.mealie-public.rule=Host(`devops-server.tail5af06f.ts.net`)"
+      - "traefik.http.routers.mealie-public.entrypoints=web"
+      - "traefik.http.routers.mealie-public.priority=1"
+      - "traefik.http.routers.mealie-public.service=mealie"
+      - "traefik.http.routers.mealie-public.middlewares=authentik@docker"
+
+      # Interne Mealie-poort
       - "traefik.http.services.mealie.loadbalancer.server.port=9000"
     networks:
       - proxy
