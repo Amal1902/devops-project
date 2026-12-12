@@ -4,48 +4,209 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Documentatie van mijn DevOps self-hosted infrastructuur.">
     <title>DevOps Setup</title>
 </head>
 <body>
     <h1>Mijn DevOps self-hosted setup</h1>
 
     <p>
-        Deze pagina beschrijft mijn self-hosted omgeving
-        voor het DevOps-project.
+        Deze pagina beschrijft de architectuur, diensten,
+        beveiliging en back-upstrategie van mijn self-hosted
+        DevOps-project.
     </p>
 
-    <h2>Services</h2>
+    <h2>1. Overzicht van de infrastructuur</h2>
+
+    <p>
+        De omgeving wordt beheerd met Docker en Docker Compose.
+        De verschillende applicaties draaien in afzonderlijke
+        containers op mijn eigen computer.
+    </p>
+
+    <p>
+        In totaal bestaat de omgeving uit 12 containers.
+    </p>
+
+    <h2>2. Geïnstalleerde diensten</h2>
+
     <ul>
-        <li>Safezone: mijn eigen website</li>
-        <li>Mealie: receptenbeheer</li>
-        <li>Uptime Kuma: monitoring</li>
-        <li>IT-Tools: IT-hulpmiddelen</li>
-        <li>Homepage: dashboard</li>
+        <li><strong>Safezone:</strong> mijn eigen ontwikkelde website.</li>
+        <li><strong>Mealie:</strong> receptenbeheer.</li>
+        <li><strong>Uptime Kuma:</strong> monitoring van diensten.</li>
+        <li><strong>IT-Tools:</strong> online IT-hulpmiddelen.</li>
+        <li><strong>Homepage:</strong> centraal dashboard.</li>
+        <li><strong>Changedetection:</strong> controleert wijzigingen op websites.</li>
+        <li><strong>Authentik:</strong> centrale authenticatie.</li>
+        <li><strong>Setup-info:</strong> deze statische informatiepagina.</li>
     </ul>
 
-    <h2>Architectuur</h2>
+    <h2>3. Reverse proxy en publieke toegang</h2>
+
     <p>
-        Traefik fungeert als reverse proxy en stuurt
-        inkomend verkeer door naar de juiste containers.
+        Traefik fungeert als reverse proxy. Het ontvangt inkomend
+        verkeer en stuurt aanvragen door naar de juiste Docker-container.
     </p>
 
-    <h2>Database</h2>
     <p>
-        Mealie gebruikt PostgreSQL. De database is niet
-        rechtstreeks publiek bereikbaar.
+        Tailscale Funnel maakt de omgeving publiek bereikbaar via HTTPS,
+        zonder dat bezoekers zelf Tailscale moeten installeren.
     </p>
 
-    <h2>Beveiliging</h2>
+    <p>De publieke diensten zijn bereikbaar via:</p>
+
+    <ul>
+        <li>Mealie: <code>/</code></li>
+        <li>Safezone: <code>/safezone/</code></li>
+        <li>IT-Tools: <code>/it-tools/</code></li>
+        <li>Changedetection: <code>/changedetection/</code></li>
+        <li>Setup-info: <code>/setup/</code></li>
+    </ul>
+
+    <h2>4. Authenticatie en beveiliging</h2>
+
     <p>
-        Publieke toegang verloopt via HTTPS.
-        Secrets worden niet in Git opgeslagen.
+        Authentik wordt gebruikt als centrale authenticatieoplossing.
+        Traefik gebruikt Forward Authentication om de toegang tot
+        de publieke diensten te beveiligen.
     </p>
 
-    <h2>Backup</h2>
     <p>
-        De backupstrategie en herstelprocedure worden
-        hier beschreven zodra ze zijn ingericht en getest.
+        Bezoekers moeten zich aanmelden voordat ze de publieke
+        applicaties kunnen gebruiken.
     </p>
+
+    <p>Andere beveiligingsmaatregelen:</p>
+
+    <ul>
+        <li>Geheimen worden opgeslagen in een lokaal .env-bestand.</li>
+        <li>Het .env-bestand wordt uitgesloten van Git.</li>
+        <li>De PostgreSQL-database heeft geen publieke poort.</li>
+        <li>Docker API-toegang wordt beperkt via Socket Proxy.</li>
+        <li>De Docker-netwerken zijn opgesplitst volgens hun functie.</li>
+        <li>Homepage en Uptime Kuma zijn alleen lokaal bereikbaar.</li>
+    </ul>
+
+    <h2>5. Database</h2>
+
+    <p>
+        Mealie gebruikt PostgreSQL voor het opslaan van recepten
+        en andere applicatiegegevens.
+    </p>
+
+    <p>
+        Authentik gebruikt eveneens PostgreSQL, maar heeft een
+        afzonderlijke database binnen dezelfde PostgreSQL-container.
+        De databases zijn niet rechtstreeks publiek bereikbaar.
+    </p>
+
+    <h2>6. Docker-netwerken</h2>
+
+    <ul>
+        <li><strong>proxy:</strong> communicatie tussen Traefik en de applicaties.</li>
+        <li><strong>backend:</strong> interne communicatie tussen Mealie, PostgreSQL en Authentik.</li>
+        <li><strong>docker-api:</strong> geïsoleerde communicatie tussen Traefik en Socket Proxy.</li>
+    </ul>
+
+    <h2>7. Monitoring</h2>
+
+    <p>
+        Uptime Kuma controleert de beschikbaarheid van verschillende
+        applicaties via interne Docker-adressen.
+    </p>
+
+    <p>
+        De monitoringgegevens worden persistent opgeslagen in een
+        Docker-volume.
+    </p>
+
+    <h2>8. Back-upstrategie</h2>
+
+    <p>
+        Het project gebruikt een back-upscript genaamd
+        <code>shutdown.sh</code>. Dit script wordt handmatig uitgevoerd
+        voordat de Docker-omgeving wordt afgesloten.
+    </p>
+
+    <p>Uitvoeren met:</p>
+
+    <pre><code>bash shutdown.sh</code></pre>
+
+    <p>De back-up bevat:</p>
+
+    <ul>
+        <li>Mealie PostgreSQL-database (.sql)</li>
+        <li>Authentik PostgreSQL-database (.sql)</li>
+        <li>Mealie-volume (.tar.gz)</li>
+        <li>Changedetection-volume (.tar.gz)</li>
+        <li>Uptime Kuma-volume (.tar.gz)</li>
+        <li>Authentik-media-volume (.tar.gz)</li>
+        <li>Authentik-custom-templates-volume (.tar.gz)</li>
+    </ul>
+
+    <p>
+        PostgreSQL-databases worden geëxporteerd met pg_dump.
+        Docker-volumes worden gecomprimeerd met een tijdelijke
+        Alpine-container.
+    </p>
+
+    <p>
+        Het script controleert of de back-upbestanden bestaan,
+        niet leeg zijn en leesbaar zijn. Daarna wordt de
+        Docker-omgeving afgesloten.
+    </p>
+
+    <h3>Herstel en verificatie</h3>
+
+    <p>
+        De Mealie SQL-back-up werd succesvol hersteld in een
+        afzonderlijke tijdelijke PostgreSQL-database. Daarbij
+        werden 70 tabellen teruggevonden.
+    </p>
+
+    <p>
+        De gecomprimeerde volume-archieven werden gecontroleerd
+        op leesbaarheid. Een volledige hersteltest van alle
+        applicatievolumes en Authentik werd nog niet uitgevoerd.
+    </p>
+
+    <h3>Beperkingen</h3>
+
+    <p>
+        Back-ups worden handmatig gemaakt en lokaal opgeslagen.
+        Bij een onverwachte stroomuitval of computercrash wordt
+        niet automatisch een back-up gestart.
+    </p>
+
+    <p>
+        Een externe back-uplocatie wordt aanbevolen om gegevensverlies
+        bij hardwareproblemen te voorkomen.
+    </p>
+
+    <h2>9. Opstarten en afsluiten</h2>
+
+    <p>De volledige omgeving starten:</p>
+
+    <pre><code>docker compose up -d</code></pre>
+
+    <p>De status van de containers controleren:</p>
+
+    <pre><code>docker compose ps</code></pre>
+
+    <p>De back-up maken en de omgeving afsluiten:</p>
+
+    <pre><code>bash shutdown.sh</code></pre>
+
+    <h2>10. Versiebeheer</h2>
+
+    <p>
+        Git wordt gebruikt om configuratiebestanden, scripts
+        en documentatie bij te houden. Geheimen en lokale
+        back-ups worden uitgesloten via .gitignore.
+    </p>
+
+    <footer>
+        <p>DevOps Self-Hosted Project</p>
+    </footer>
 </body>
 </html>
-
