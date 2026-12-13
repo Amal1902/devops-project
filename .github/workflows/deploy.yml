@@ -1,0 +1,16 @@
+name: Deploy DevOps Project
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: self-hosted
+
+    steps:
+      - name: Deploy project
+        shell: powershell
+        run: |
+          & "C:\Users\amal_\OneDrive\devops-project\deploy.ps1"
