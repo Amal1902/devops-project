@@ -19,6 +19,7 @@ Het project bevat ook een eigen ontwikkelde website, Safezone, en een statische 
 - Monitoring voorzien.
 - Een back-upstrategie implementeren.
 - De infrastructuur documenteren en beheren met Git.
+- Deployment automatiseren via GitHub Actions.
 
 ## 2. Gebruikte technologieën
 
@@ -33,6 +34,8 @@ Het project bevat ook een eigen ontwikkelde website, Safezone, en een statische 
 | Nginx | Webserver voor statische websites |
 | Uptime Kuma | Monitoring |
 | Git | Versiebeheer |
+| GitHub Actions | CI/CD en automatisering |
+| PowerShell | Automatisering van deployments |
 
 ## 3. Architectuur en containers
 
@@ -275,14 +278,76 @@ Belangrijke projectbestanden zijn:
 - `compose.yaml`: configuratie van de Docker-containers.
 - `Dockerfile`: bouwconfiguratie voor Safezone.
 - `shutdown.sh`: back-up- en afsluitscript.
-- `.env`: omgevingsvariabelen en geheimen.
+- `deploy.ps1`: PowerShell-script voor automatische deployment.
+- `.env`: lokale omgevingsvariabelen en geheimen; niet opgenomen in Git.
 - `.gitignore`: bestanden die niet naar Git mogen worden doorgestuurd.
 - `Safezone/`: bestanden van de eigen website.
 - `setup-info/`: statische informatiepagina.
 - `homepage/`: configuratie van het dashboard.
 - `backups/`: lokaal opgeslagen back-ups.
+- `.github/workflows/`: configuratie van de GitHub Actions-workflows.
 
-## 13. Mogelijke verbeteringen
+## 13. CI/CD en automatische deployment
+
+Voor de automatisering van het project wordt GitHub Actions gebruikt.
+
+De CI/CD-configuratie bestaat uit twee workflows en een PowerShell-deploymentscript.
+
+### GitHub Actions-workflows
+
+Er zijn twee workflows aanwezig in `.github/workflows/`.
+
+**docker-check.yml**
+
+Deze workflow controleert automatisch de Docker Compose-configuratie.
+
+De workflow wordt uitgevoerd bij:
+- Een push naar de branch `main`.
+- Een pull request naar de branch `main`.
+
+De controle gebeurt op een GitHub-hosted runner met Ubuntu.
+
+Met het commando `docker compose config -q` wordt gecontroleerd of de Compose-configuratie geldig is.
+
+**deploy.yml**
+
+Deze workflow verzorgt de automatische deployment.
+
+De workflow wordt gestart wanneer nieuwe code naar de branch `main` wordt gepusht.
+
+De deployment wordt uitgevoerd op een self-hosted Windows-runner op dezelfde computer waarop Docker Desktop en het project draaien.
+
+### Self-hosted runner
+
+De self-hosted runner verbindt GitHub Actions met de eigen Windows-computer.
+
+Hierdoor kunnen deploymentopdrachten rechtstreeks op de machine worden uitgevoerd waarop de Docker-containers draaien.
+
+De runner moet actief zijn en de computer moet beschikbaar zijn om automatische deployments uit te voeren.
+
+### Deploymentproces
+
+Het PowerShell-script `deploy.ps1` voert de deployment uit.
+
+Het script voert de volgende stappen uit:
+
+1. Gaat naar de projectmap.
+2. Haalt de nieuwste code op met `git pull origin main`.
+3. Controleert de Docker Compose-configuratie met `docker compose config -q`.
+4. Bouwt en start de containers met `docker compose up -d --build`.
+
+De bestaande Docker-volumes en het lokale `.env`-bestand blijven behouden.
+
+### Voordelen van de automatisering
+
+- Minder handmatige deploymentstappen.
+- Automatische validatie van de Docker Compose-configuratie.
+- Herhaalbare deployments via GitHub Actions.
+- Deployment op de eigen hardware.
+- Duidelijke feedback via de uitvoeringsstatus van GitHub Actions.
+- Betere onderhoudbaarheid van de infrastructuur.
+
+## 14. Mogelijke verbeteringen
 
 Mogelijke uitbreidingen voor de toekomst:
 
@@ -291,4 +356,5 @@ Mogelijke uitbreidingen voor de toekomst:
 - Een volledige hersteltest uitvoeren voor alle applicaties en databases.
 - Monitoring uitbreiden met meldingen bij storingen.
 - Docker-images waar mogelijk vastzetten op specifieke versies.
-- De configuratie verder automatiseren via CI/CD.
+- De self-hosted runner als beheerde Windows-service configureren, indien de Docker-omgeving dat toelaat.
+- De CI/CD-pipeline verder uitbreiden met bijkomende controles vóór deployment.
