@@ -13,4 +13,4 @@ jobs:
       - name: Deploy project
         shell: powershell
         run: |
-          & "C:\Users\amal_\OneDrive\devops-project\deploy.ps1"
+          & "C:/Users/amal_/OneDrive/Documenten/School/AP/ITSCS/Devops/devops-projectdeploy.ps1"
