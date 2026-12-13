@@ -2,7 +2,7 @@
 
 ## 1. Projectoverzicht
 
-Dit project bestaat uit een self-hosted omgeving die met Docker Compose wordt beheerd. De omgeving draait op een eigen computer en bevat verschillende applicaties voor dagelijks gebruik, monitoring, websitebeheer en IT-hulpmiddelen.
+Dit project bestaat uit een self-hosted omgeving die met Docker Compose wordt beheerd. De omgeving draait op eigen hardware en bevat verschillende applicaties voor dagelijks gebruik, monitoring, websitebeheer en IT-hulpmiddelen.
 
 De infrastructuur maakt gebruik van Traefik als reverse proxy. Publieke diensten zijn bereikbaar via HTTPS met behulp van Tailscale Funnel. Authentik wordt gebruikt voor centrale authenticatie.
 
@@ -48,7 +48,7 @@ De omgeving bestaat uit 12 containers.
 | safezone | Eigen ontwikkelde website |
 | mealie | Receptenbeheer |
 | mealie-db | PostgreSQL-database voor Mealie en Authentik |
-| uptime-kuma | Monitoring van diensten |
+| uptime-kuma | Monitoring |
 | it-tools | Online IT-hulpmiddelen |
 | homepage | Centraal dashboard |
 | setup-info | Statische informatiepagina over het project |
@@ -56,7 +56,7 @@ De omgeving bestaat uit 12 containers.
 | authentik-server | Authenticatieserver |
 | authentik-worker | Achtergrondtaken van Authentik |
 
-De containers worden beheerd via het bestand `compose.yaml`.
+De containers worden beheerd via `compose.yaml`.
 
 ## 4. Netwerkstructuur
 
@@ -99,7 +99,7 @@ https://devops-server.tail5af06f.ts.net
 | Setup-info | `/setup/` |
 | Authentik | `/auth/` |
 
-Traefik gebruikt host- en padgebaseerde routering om de aanvragen naar de juiste containers door te sturen.
+Traefik gebruikt host- en padgebaseerde routering om aanvragen naar de juiste containers door te sturen.
 
 ## 6. Authenticatie en beveiliging
 
@@ -147,7 +147,7 @@ De database draait in een afzonderlijke container (`mealie-db`) en is niet recht
 
 Authentik gebruikt eveneens PostgreSQL, maar beschikt over een afzonderlijke database binnen dezelfde PostgreSQL-container.
 
-Hierdoor blijven de gegevens van beide applicaties logisch gescheiden.
+Hierdoor blijven de gegevens van beide applicaties logisch gescheiden. De databasegebruiker en database van Authentik zijn afzonderlijk aangemaakt.
 
 ## 9. Monitoring
 
@@ -157,11 +157,129 @@ De monitoring gebeurt via interne Docker-adressen. Hierdoor hoeven de applicatie
 
 Uptime Kuma is alleen lokaal bereikbaar via:
 
-http://uptime.localhost:8081
+`http://uptime.localhost:8081`
 
 De monitoringgegevens worden persistent opgeslagen in een Docker-volume.
 
-## 10. Opstarten en afsluiten
+## 10. Installatie en configuratie
+
+### Vereisten
+
+Voor het opzetten van dit project zijn de volgende onderdelen nodig:
+
+- Een Windows-computer die als host kan blijven draaien.
+- Docker Desktop met Docker Compose.
+- Git.
+- Een GitHub-account en toegang tot de projectrepository.
+- Tailscale voor publieke HTTPS-toegang.
+- Een actieve internetverbinding.
+
+### Projectbestanden ophalen
+
+Clone de GitHub-repository en open de projectmap:
+
+```bash
+git clone <GITHUB_REPOSITORY_URL>
+cd devops-project
+```
+
+### Omgevingsvariabelen configureren
+
+Maak een lokaal `.env`-bestand op basis van het voorbeeldbestand:
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` en vul de vereiste waarden in.
+
+De volgende gegevens moeten worden geconfigureerd:
+
+- `POSTGRES_PASSWORD`: wachtwoord voor de PostgreSQL-gebruiker van Mealie.
+- `AUTHENTIK_POSTGRESQL__PASSWORD`: wachtwoord voor de afzonderlijke Authentik-databasegebruiker.
+- `AUTHENTIK_SECRET_KEY`: geheime sleutel voor Authentik.
+- De overige database- en URL-instellingen moeten overeenkomen met de configuratie van het project.
+
+Gebruik sterke, unieke wachtwoorden. Het wachtwoord van de Authentik-databasegebruiker moet overeenkomen met het wachtwoord dat voor die PostgreSQL-gebruiker is ingesteld.
+
+Genereer voor een nieuwe installatie een willekeurige Authentik-secret key. Gebruik nooit de voorbeeldwaarden uit `.env.example` als echte geheimen.
+
+**Belangrijk:** `.env` bevat gevoelige gegevens en mag niet naar Git of GitHub worden doorgestuurd.
+
+### Eerste databaseconfiguratie
+
+Bij een volledig nieuwe installatie moet ook de afzonderlijke database en gebruiker voor Authentik in PostgreSQL worden aangemaakt.
+
+Start eerst de PostgreSQL-container:
+
+```bash
+docker compose up -d mealie-db
+```
+
+Open daarna een PostgreSQL-sessie:
+
+```bash
+docker compose exec mealie-db psql -U mealie -d mealie
+```
+
+Maak de Authentik-gebruiker en database aan. Vervang de voorbeeldwaarde door hetzelfde wachtwoord dat in `.env` bij `AUTHENTIK_POSTGRESQL__PASSWORD` staat:
+
+```sql
+CREATE ROLE authentik LOGIN PASSWORD 'VUL_HIER_HET_AUTHENTIK_DATABASEWACHTWOORD_IN';
+CREATE DATABASE authentik OWNER authentik;
+```
+
+Verlaat PostgreSQL:
+
+```sql
+\q
+```
+
+Deze eenmalige databaseaanmaak is alleen nodig bij een nieuwe PostgreSQL-installatie. Bij een bestaande database met de Authentik-database en gebruiker moet dit niet opnieuw worden uitgevoerd.
+
+### Project starten
+
+Start alle containers vanuit de projectmap:
+
+```bash
+docker compose up -d --build
+```
+
+Controleer de status:
+
+```bash
+docker compose ps
+```
+
+De containers moeten actief zijn voordat de applicaties kunnen worden gebruikt.
+
+### Tailscale Funnel activeren
+
+Tailscale moet geïnstalleerd zijn en aangemeld zijn op de hostcomputer.
+
+Activeer Funnel zodat de lokale Traefik-poort publiek via HTTPS bereikbaar wordt:
+
+```powershell
+tailscale funnel --bg 8081
+```
+
+De computer moet aanstaan en verbonden blijven met Tailscale om de publieke diensten beschikbaar te houden.
+
+### Lokale toegang
+
+De lokale diensten zijn bereikbaar via:
+
+| Dienst | Lokale URL |
+|---|---|
+| Homepage | `http://homepage.localhost:8081` |
+| Uptime Kuma | `http://uptime.localhost:8081` |
+| Mealie | `http://mealie.localhost:8081` |
+| IT-Tools | `http://it-tools.localhost:8081` |
+| Safezone | `http://safezone.localhost:8081` |
+| Changedetection | `http://changedetection.localhost:8081` |
+| Setup-info | `http://setup.localhost:8081` |
+
+## 11. Opstarten en afsluiten
 
 ### Project opstarten
 
@@ -170,8 +288,6 @@ Ga naar de projectmap en voer het volgende commando uit:
 ```bash
 docker compose up -d
 ```
-
-Hiermee worden de containers op de achtergrond gestart.
 
 Controleer de status met:
 
@@ -189,7 +305,7 @@ bash shutdown.sh
 
 Dit script maakt eerst een back-up en sluit vervolgens de Docker-omgeving af.
 
-## 11. Back-upstrategie
+## 12. Back-upstrategie
 
 ### Overzicht
 
@@ -265,7 +381,7 @@ Er wordt niet automatisch een back-up gemaakt wanneer de computer onverwacht uit
 
 De back-ups worden opgeslagen op dezelfde machine als de Docker-omgeving. Voor bescherming tegen hardwareproblemen of verlies van de machine is daarom een extra externe back-uplocatie aanbevolen.
 
-## 12. Git en versiebeheer
+## 13. Git en versiebeheer
 
 Git wordt gebruikt om de configuratie en scripts van het project bij te houden.
 
@@ -280,6 +396,7 @@ Belangrijke projectbestanden zijn:
 - `shutdown.sh`: back-up- en afsluitscript.
 - `deploy.ps1`: PowerShell-script voor automatische deployment.
 - `.env`: lokale omgevingsvariabelen en geheimen; niet opgenomen in Git.
+- `.env.example`: voorbeeldbestand met de vereiste omgevingsvariabelen.
 - `.gitignore`: bestanden die niet naar Git mogen worden doorgestuurd.
 - `Safezone/`: bestanden van de eigen website.
 - `setup-info/`: statische informatiepagina.
@@ -287,7 +404,7 @@ Belangrijke projectbestanden zijn:
 - `backups/`: lokaal opgeslagen back-ups.
 - `.github/workflows/`: configuratie van de GitHub Actions-workflows.
 
-## 13. CI/CD en automatische deployment
+## 14. CI/CD en automatische deployment
 
 Voor de automatisering van het project wordt GitHub Actions gebruikt.
 
@@ -347,14 +464,11 @@ De bestaande Docker-volumes en het lokale `.env`-bestand blijven behouden.
 - Duidelijke feedback via de uitvoeringsstatus van GitHub Actions.
 - Betere onderhoudbaarheid van de infrastructuur.
 
-## 14. Mogelijke verbeteringen
+## 15. Evaluatie en toegang
 
-Mogelijke uitbreidingen voor de toekomst:
+De publieke omgeving is bereikbaar via:
 
-- Back-ups automatisch uitvoeren volgens een vast schema.
-- Back-ups extern opslaan.
-- Een volledige hersteltest uitvoeren voor alle applicaties en databases.
-- Monitoring uitbreiden met meldingen bij storingen.
-- Docker-images waar mogelijk vastzetten op specifieke versies.
-- De self-hosted runner als beheerde Windows-service configureren, indien de Docker-omgeving dat toelaat.
-- De CI/CD-pipeline verder uitbreiden met bijkomende controles vóór deployment.
+**Project-URL:**  
+https://devops-server.tail5af06f.ts.net
+
+
