@@ -1,0 +1,16 @@
+name: Test Windows Runner
+
+on:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: self-hosted
+
+    steps:
+      - name: Test runner
+        run: |
+          echo "Windows runner werkt!"
+          hostname
+          docker --version
+          
