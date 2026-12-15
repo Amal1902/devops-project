@@ -1,3 +1,4 @@
+
 name: Deploy DevOps Project
 
 on:
@@ -12,5 +13,15 @@ jobs:
     steps:
       - name: Deploy project
         shell: powershell
+        env:
+          WORK_FLOW: ${{ vars.WORK_FLOW }}
         run: |
-          & "C:/Users/amal_/OneDrive/Documenten/School/AP/ITSCS/Devops/devops-project/deploy.ps1"
+          if ([string]::IsNullOrWhiteSpace($env:WORK_FLOW)) {
+              throw "WORK_FLOW is niet ingesteld in GitHub Actions."
+          }
+
+          if (-not (Test-Path -LiteralPath $env:WORK_FLOW)) {
+              throw "Deployment script niet gevonden: $env:WORK_FLOW"
+          }
+
+          & $env:WORK_FLOW
